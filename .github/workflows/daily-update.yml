@@ -1,0 +1,30 @@
+name: Daily Binance Klines Update
+
+on:
+  schedule:
+    # Run at 01:00 UTC every day (after previous day's data is available)
+    - cron: '0 1 * * *'
+  workflow_dispatch:  # Allow manual trigger
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          pip install requests pandas pyarrow huggingface_hub
+
+      - name: Run updater
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_REPO: puito123/binance-klines-yearly
+          SYMBOLS: BTCUSDT,ETHUSDT,BNBUSDT,SOLUSDT,XRPUSDT
+        run: python update_klines.py
